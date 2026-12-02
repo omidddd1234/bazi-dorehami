@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#1A5D3A"/>
+      <stop offset="65%" stop-color="#0D311E"/>
+      <stop offset="100%" stop-color="#071910"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCE79C"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9A7611"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#goldGrad)" stroke-width="10"/>
+  <circle cx="256" cy="240" r="156" fill="#0B2216" stroke="url(#goldGrad)" stroke-width="8"/>
+  <!-- Detective Fedora & Silhouette -->
+  <path d="M136 225 C176 205, 336 205, 376 225 C346 210, 326 155, 296 140 C276 130, 236 130, 216 140 C186 155, 166 210, 136 225 Z" fill="url(#goldGrad)"/>
+  <path d="M116 225 Q256 250 396 225 Q256 215 116 225 Z" fill="#D4AF37"/>
+  <!-- Trench coat collar -->
+  <path d="M160 365 L205 265 L256 305 L307 265 L352 365 Z" fill="#123824" stroke="url(#goldGrad)" stroke-width="6"/>
+  <!-- Mysterious Eyes / Glasses -->
+  <rect x="196" y="240" width="48" height="22" rx="11" fill="#FCE79C"/>
+  <rect x="268" y="240" width="48" height="22" rx="11" fill="#FCE79C"/>
+  <line x1="244" y1="250" x2="268" y2="250" stroke="#FCE79C" stroke-width="5"/>
+  <!-- Magnifying Glass -->
+  <circle cx="348" cy="320" r="36" fill="#184D30" stroke="url(#goldGrad)" stroke-width="10"/>
+  <line x1="374" y1="346" x2="412" y2="384" stroke="url(#goldGrad)" stroke-width="14" stroke-linecap="round"/>
+</svg>
