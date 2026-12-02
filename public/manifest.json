@@ -1,10 +1,10 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "بازی دورهمی — مجموعه بازی‌های گروهی (جاسوس، پانتومیم، دُور، اسم رمز)",
   "short_name": "بازی دورهمی",
   "description": "مجموعه کامل بازی‌های دورهمی ایرانی شامل جاسوس حرفه‌ای (۲۴ نقش و ۸ سناریو)، پانتومیم (ادابازی)، بازی دُور و بازی اسم رمز بدون نیاز به اینترنت.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "window-controls-overlay"],
   "orientation": "portrait",
@@ -16,19 +16,19 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/pwa-192x192.png",
+      "src": "./pwa-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/pwa-512x512.png",
+      "src": "./pwa-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/pwa-maskable-512x512.png",
+      "src": "./pwa-maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -36,14 +36,14 @@
   ],
   "screenshots": [
     {
-      "src": "/pwa-512x512.png",
+      "src": "./pwa-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "صفحه اصلی بازی دورهمی"
     },
     {
-      "src": "/pwa-512x512.png",
+      "src": "./pwa-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "wide",
@@ -55,29 +55,29 @@
       "name": "بازی جاسوس",
       "short_name": "جاسوس",
       "description": "شروع سریع بازی جاسوس حرفه‌ای",
-      "url": "/?game=spy",
-      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+      "url": "./?game=spy",
+      "icons": [{ "src": "./pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "پانتومیم (ادابازی)",
       "short_name": "پانتومیم",
       "description": "شروع سریع مسابقه پانتومیم",
-      "url": "/?game=pantomime",
-      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+      "url": "./?game=pantomime",
+      "icons": [{ "src": "./pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "بازی دُور",
       "short_name": "دُور",
       "description": "شروع سریع بازی بمب زمان‌دار دُور",
-      "url": "/?game=dowr",
-      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+      "url": "./?game=dowr",
+      "icons": [{ "src": "./pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "بازی اسم رمز",
       "short_name": "اسم رمز",
       "description": "شروع سریع بازی اسم رمز",
-      "url": "/?game=codenames",
-      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+      "url": "./?game=codenames",
+      "icons": [{ "src": "./pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ],
   "launch_handler": {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { RoleTeam } from '../types';
+import { assetUrl } from '../utils/assetPath';
 
 /**
  * 1. Official Spy Party Crest Emblem (Matching uploaded Screenshot 3)
@@ -290,8 +291,8 @@ export const RolePortraitSVG: React.FC<{
 
   const imgSrc =
     team === 'scenario'
-      ? `/assets/scenarios/${roleId}.jpg`
-      : `/assets/roles/${roleId}.jpg`;
+      ? assetUrl(`assets/scenarios/${roleId}.jpg`)
+      : assetUrl(`assets/roles/${roleId}.jpg`);
 
   if (!imgFailed) {
     return (

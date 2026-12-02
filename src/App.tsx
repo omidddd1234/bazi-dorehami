@@ -41,6 +41,7 @@ import { DowrGameView } from './components/DowrGameView';
 import { CodenamesGameView } from './components/CodenamesGameView';
 import { LogoMotionSplash } from './components/LogoMotionSplash';
 import { SoundEngine } from './utils/soundEngine';
+import { assetUrl } from './utils/assetPath';
 
 const STORAGE_KEYS = {
   PLAYERS: 'bazi_dorehami_players_v1',
@@ -262,7 +263,7 @@ export default function App() {
       <OfflineIndicator />
 
       {/* 3-Zone Top Navigation Bar Contract */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-8 px-4 sm:px-8 py-3.5 bg-[#F6F4EC]/95 dark:bg-[#0D0D0F]/95 border-b border-[#E2DEC9] dark:border-[#D4AF37]/30">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-4 sm:gap-8 px-4 sm:px-8 safe-pt pb-3.5 bg-[#F6F4EC]/95 dark:bg-[#0D0D0F]/95 border-b border-[#E2DEC9] dark:border-[#D4AF37]/30">
         {/* Zone 1: App Profile Icon + Brand Wordmark */}
         <a
           href="#hub"
@@ -275,7 +276,7 @@ export default function App() {
           className="flex items-center gap-2.5 text-xl sm:text-2xl font-bold tracking-tight text-[#115738] dark:text-[#D4AF37] whitespace-nowrap shrink-0"
         >
           <img
-            src="/assets/app/logo-dorehami.jpg"
+            src={assetUrl('assets/app/logo-dorehami.jpg')}
             alt="نمایه بازی دورهمی"
             className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border border-[#D4AF37]/60 shadow-sm shrink-0"
           />
@@ -345,7 +346,7 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1">
+      <main className="flex-1 safe-main-pb">
         {activeGame === 'spy' ? (
           <SpyGameView
             players={players}
@@ -498,7 +499,7 @@ export default function App() {
                 <div className="shrink-0">
                   <div className="w-40 h-40 sm:w-48 sm:h-48 rounded-[32px] overflow-hidden border-2 border-[#D4AF37] shadow-xl bg-[#0D0D0F]">
                     <img
-                      src="/assets/app/logo-dorehami.jpg"
+                      src={assetUrl('assets/app/logo-dorehami.jpg')}
                       alt="تصویر بازی دورهمی"
                       className="w-full h-full object-cover block"
                     />
@@ -515,9 +516,8 @@ export default function App() {
                   <div className="flex items-center justify-between gap-4 mb-5">
                     <div className="w-24 h-28 rounded-2xl overflow-hidden border-2 border-[#D4AF37] shadow-lg shrink-0 bg-[#0D1117] group-hover:scale-105 transition-transform">
                       <img
-                        src="/assets/app/spy-cover.jpg"
+                        src={assetUrl('assets/app/spy-cover.jpg')}
                         alt="نمایه بازی جاسوس"
-                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover object-top block"
                       />
                     </div>
@@ -615,9 +615,8 @@ export default function App() {
                   <div className="flex items-center justify-between gap-4 mb-5">
                     <div className="w-24 h-28 rounded-2xl overflow-hidden border-2 border-[#D4AF37] shadow-lg shrink-0 bg-[#18181B] group-hover:scale-105 transition-transform">
                       <img
-                        src="/assets/app/codenames-box.jpg"
+                        src={assetUrl('assets/app/codenames-box.jpg')}
                         alt="نمایه جعبه بازی اسم رمز"
-                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover block"
                       />
                     </div>
@@ -654,7 +653,7 @@ export default function App() {
       {/* Fixed Bottom Navigation Bar (5 Tabs with Lucide Icons) */}
       <nav
         aria-label="ناوبری پایین صفحه"
-        className="fixed bottom-0 left-0 right-0 z-40 bg-[#F6F4EC]/95 dark:bg-[#0D0D0F]/95 border-t border-[#E2DEC9] dark:border-[#D4AF37]/30 px-2"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-[#F6F4EC]/95 dark:bg-[#0D0D0F]/95 border-t border-[#E2DEC9] dark:border-[#D4AF37]/30 px-2 safe-pb"
       >
         <div className="max-w-xl mx-auto grid grid-cols-5 items-center h-16">
           {(

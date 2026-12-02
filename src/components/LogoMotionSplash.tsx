@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Play, Sparkles } from 'lucide-react';
 import { SoundEngine } from '../utils/soundEngine';
+import { assetUrl } from '../utils/assetPath';
 
 interface LogoMotionSplashProps {
   onComplete: () => void;
@@ -19,6 +20,7 @@ export const LogoMotionSplash: React.FC<LogoMotionSplashProps> = ({ onComplete }
     }, 3600);
 
     const finishTimer = setTimeout(() => {
+      SoundEngine.setAppSpaceMusicActive(true);
       onComplete();
     }, 4000);
 
@@ -30,6 +32,7 @@ export const LogoMotionSplash: React.FC<LogoMotionSplashProps> = ({ onComplete }
   }, [onComplete]);
 
   const handleSkip = () => {
+    SoundEngine.unlockAndStartAppSpaceMusic();
     SoundEngine.playClick();
     onComplete();
   };
@@ -39,7 +42,7 @@ export const LogoMotionSplash: React.FC<LogoMotionSplashProps> = ({ onComplete }
       onClick={handleSkip}
       role="dialog"
       aria-label="لوگو موشن آغازین بازی دورهمی"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#07070C] text-[#F5F2EB] overflow-hidden select-none cursor-pointer px-4 transition-opacity duration-400 ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#07070C] text-[#F5F2EB] overflow-hidden select-none cursor-pointer safe-inset-pad transition-opacity duration-400 ${
         stage === 'exit' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -61,9 +64,9 @@ export const LogoMotionSplash: React.FC<LogoMotionSplashProps> = ({ onComplete }
         <div className="absolute -inset-3 sm:-inset-4 rounded-[44px] border-2 border-[#D4AF37]/45 animate-pulse" />
         <div className="absolute -inset-2 rounded-[40px] bg-gradient-to-b from-[#FCE79C]/35 via-[#D4AF37]/20 to-transparent blur-md" />
 
-        <div className="relative w-72 h-72 sm:w-96 sm:h-96 rounded-[36px] overflow-hidden border-[3px] border-[#D4AF37] shadow-[0_24px_80px_rgba(212,175,55,0.5)] bg-[#0E0E16]">
+        <div className="relative w-64 h-64 sm:w-96 sm:h-96 rounded-[36px] overflow-hidden border-[3px] border-[#D4AF37] shadow-[0_24px_80px_rgba(212,175,55,0.5)] bg-[#0E0E16]">
           <img
-            src="/assets/app/logo-dorehami.jpg"
+            src={assetUrl('assets/app/logo-dorehami.jpg')}
             alt="تصویر بازی دورهمی"
             className={`w-full h-full object-cover transition-transform duration-[3600ms] ease-out ${
               stage === 'glow' ? 'scale-[1.03]' : 'scale-100'

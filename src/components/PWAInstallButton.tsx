@@ -6,13 +6,25 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+function isCapacitorNativeRuntime(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    Boolean(
+      (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
+    ) ||
+    window.location.protocol === 'capacitor:' ||
+    window.location.protocol === 'file:'
+  );
+}
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(() => isCapacitorNativeRuntime());
   const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
     const isStandalone =
+      isCapacitorNativeRuntime() ||
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
     setIsInstalled(isStandalone);
@@ -87,7 +99,7 @@ export const PWAInstallButton: React.FC = () => {
 
       {showGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 safe-inset-pad"
           role="dialog"
           aria-modal="true"
         >
@@ -142,10 +154,10 @@ export const OfflineIndicator: React.FC = () => {
     };
   }, []);
 
-  if (isOnline) return null;
+  if (isOnline || isCapacitorNativeRuntime()) return null;
 
   return (
-    <div className="fixed top-16 left-4 z-50 flex items-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg">
+    <div className="fixed safe-top-offset left-4 z-50 flex items-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg">
       <WifiOff className="w-4 h-4" />
       <span>حالت آفلاین فعال است — بازی بدون اینترنت کار می‌کند</span>
     </div>

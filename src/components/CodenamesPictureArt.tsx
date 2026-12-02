@@ -1,5 +1,6 @@
 import React from 'react';
 import { CodenamesCardRole } from '../types';
+import { assetUrl } from '../utils/assetPath';
 
 export interface AgentAvatarOption {
   id: number;
@@ -26,11 +27,11 @@ export const CODENAMES_AGENT_AVATARS: AgentAvatarOption[] = [
     nameFa: 'مأمور ارشد',
     roleLabelFa: 'سرگروه / مأمور',
     teamStyle: 'blue',
-    tileImg: '/assets/codenames/white_tile_0.jpg',
-    circleBlueImg: '/assets/codenames/blue_circle_0.jpg',
-    circleRedImg: '/assets/codenames/red_circle_0.jpg',
-    bustBlueImg: '/assets/codenames/blue_bust_0.jpg',
-    bustRedImg: '/assets/codenames/red_bust_0.jpg',
+    tileImg: assetUrl('assets/codenames/white_tile_0.jpg'),
+    circleBlueImg: assetUrl('assets/codenames/blue_circle_0.jpg'),
+    circleRedImg: assetUrl('assets/codenames/red_circle_0.jpg'),
+    bustBlueImg: assetUrl('assets/codenames/blue_bust_0.jpg'),
+    bustRedImg: assetUrl('assets/codenames/red_bust_0.jpg'),
     unlocked: true,
   },
   {
@@ -38,11 +39,11 @@ export const CODENAMES_AGENT_AVATARS: AgentAvatarOption[] = [
     nameFa: 'افسر اطلاعاتی',
     roleLabelFa: 'سرگروه / مأمور',
     teamStyle: 'blue',
-    tileImg: '/assets/codenames/white_tile_1.jpg',
-    circleBlueImg: '/assets/codenames/blue_circle_1.jpg',
-    circleRedImg: '/assets/codenames/red_circle_1.jpg',
-    bustBlueImg: '/assets/codenames/blue_bust_1.jpg',
-    bustRedImg: '/assets/codenames/red_bust_1.jpg',
+    tileImg: assetUrl('assets/codenames/white_tile_1.jpg'),
+    circleBlueImg: assetUrl('assets/codenames/blue_circle_1.jpg'),
+    circleRedImg: assetUrl('assets/codenames/red_circle_1.jpg'),
+    bustBlueImg: assetUrl('assets/codenames/blue_bust_1.jpg'),
+    bustRedImg: assetUrl('assets/codenames/red_bust_1.jpg'),
     unlocked: true,
   },
   {
@@ -50,11 +51,11 @@ export const CODENAMES_AGENT_AVATARS: AgentAvatarOption[] = [
     nameFa: 'مأمور عملیاتی',
     roleLabelFa: 'سرگروه / مأمور',
     teamStyle: 'blue',
-    tileImg: '/assets/codenames/white_tile_2.jpg',
-    circleBlueImg: '/assets/codenames/blue_circle_2.jpg',
-    circleRedImg: '/assets/codenames/red_circle_2.jpg',
-    bustBlueImg: '/assets/codenames/blue_bust_2.jpg',
-    bustRedImg: '/assets/codenames/red_bust_2.jpg',
+    tileImg: assetUrl('assets/codenames/white_tile_2.jpg'),
+    circleBlueImg: assetUrl('assets/codenames/blue_circle_2.jpg'),
+    circleRedImg: assetUrl('assets/codenames/red_circle_2.jpg'),
+    bustBlueImg: assetUrl('assets/codenames/blue_bust_2.jpg'),
+    bustRedImg: assetUrl('assets/codenames/red_bust_2.jpg'),
     unlocked: true,
   },
   {
@@ -62,11 +63,11 @@ export const CODENAMES_AGENT_AVATARS: AgentAvatarOption[] = [
     nameFa: 'تحلیلگر رمز',
     roleLabelFa: 'سرگروه / مأمور',
     teamStyle: 'red',
-    tileImg: '/assets/codenames/white_tile_3.jpg',
-    circleBlueImg: '/assets/codenames/blue_circle_3.jpg',
-    circleRedImg: '/assets/codenames/red_circle_3.jpg',
-    bustBlueImg: '/assets/codenames/blue_bust_3.jpg',
-    bustRedImg: '/assets/codenames/red_bust_3.jpg',
+    tileImg: assetUrl('assets/codenames/white_tile_3.jpg'),
+    circleBlueImg: assetUrl('assets/codenames/blue_circle_3.jpg'),
+    circleRedImg: assetUrl('assets/codenames/red_circle_3.jpg'),
+    bustBlueImg: assetUrl('assets/codenames/blue_bust_3.jpg'),
+    bustRedImg: assetUrl('assets/codenames/red_bust_3.jpg'),
     unlocked: true,
   },
   {
@@ -74,11 +75,11 @@ export const CODENAMES_AGENT_AVATARS: AgentAvatarOption[] = [
     nameFa: 'مأمور ویژه',
     roleLabelFa: 'سرگروه / مأمور',
     teamStyle: 'red',
-    tileImg: '/assets/codenames/white_tile_4.jpg',
-    circleBlueImg: '/assets/codenames/blue_circle_4.jpg',
-    circleRedImg: '/assets/codenames/red_circle_4.jpg',
-    bustBlueImg: '/assets/codenames/blue_bust_4.jpg',
-    bustRedImg: '/assets/codenames/red_bust_4.jpg',
+    tileImg: assetUrl('assets/codenames/white_tile_4.jpg'),
+    circleBlueImg: assetUrl('assets/codenames/blue_circle_4.jpg'),
+    circleRedImg: assetUrl('assets/codenames/red_circle_4.jpg'),
+    bustBlueImg: assetUrl('assets/codenames/blue_bust_4.jpg'),
+    bustRedImg: assetUrl('assets/codenames/red_bust_4.jpg'),
     unlocked: true,
   },
   {
@@ -86,11 +87,11 @@ export const CODENAMES_AGENT_AVATARS: AgentAvatarOption[] = [
     nameFa: 'فرمانده میدان',
     roleLabelFa: 'سرگروه / مأمور',
     teamStyle: 'blue',
-    tileImg: '/assets/codenames/white_tile_5.jpg',
-    circleBlueImg: '/assets/codenames/blue_circle_5.jpg',
-    circleRedImg: '/assets/codenames/red_circle_5.jpg',
-    bustBlueImg: '/assets/codenames/blue_bust_5.jpg',
-    bustRedImg: '/assets/codenames/red_bust_5.jpg',
+    tileImg: assetUrl('assets/codenames/white_tile_5.jpg'),
+    circleBlueImg: assetUrl('assets/codenames/blue_circle_5.jpg'),
+    circleRedImg: assetUrl('assets/codenames/red_circle_5.jpg'),
+    bustBlueImg: assetUrl('assets/codenames/blue_bust_5.jpg'),
+    bustRedImg: assetUrl('assets/codenames/red_bust_5.jpg'),
     unlocked: true,
   },
 ];
@@ -100,7 +101,7 @@ export const CODENAMES_AGENT_AVATARS: AgentAvatarOption[] = [
  */
 export function getLockedCharacterTilePath(slotIndex: number): string {
   const safeIndex = Math.max(6, Math.min(27, slotIndex));
-  return `/assets/codenames/locked_tile_${safeIndex}.jpg`;
+  return assetUrl(`assets/codenames/locked_tile_${safeIndex}.jpg`);
 }
 
 /**
@@ -183,7 +184,7 @@ export const CodenamesInstructorAvatarSVG: React.FC<{ className?: string }> = ({
     className={`rounded-full overflow-hidden border-[3px] border-sky-200 bg-sky-900 shadow-xl shrink-0 select-none ${className}`}
   >
     <img
-      src="/assets/codenames/instructor_circle.jpg"
+      src={assetUrl('assets/codenames/instructor_circle.jpg')}
       alt="مربی آموزش"
       draggable={false}
       className="w-full h-full object-cover object-top"
@@ -208,34 +209,34 @@ export const CodenamesCardAgentSilhouetteSVG: React.FC<{
 );
 
 const BLUE_REVEALED_CARDS = [
-  '/assets/codenames/card_blue_1.jpg',
-  '/assets/codenames/card_blue_2.jpg',
-  '/assets/codenames/card_blue_3.jpg',
-  '/assets/codenames/card_blue_4.jpg',
-  '/assets/codenames/card_blue_5.jpg',
-  '/assets/codenames/card_blue_6.jpg',
-  '/assets/codenames/card_blue_7.jpg',
-  '/assets/codenames/card_blue_8.jpg',
-  '/assets/codenames/card_blue_9.jpg',
-  '/assets/codenames/card_blue_10.jpg',
-  '/assets/codenames/card_blue_11.jpg',
-  '/assets/codenames/card_blue_12.jpg',
+  assetUrl('assets/codenames/card_blue_1.jpg'),
+  assetUrl('assets/codenames/card_blue_2.jpg'),
+  assetUrl('assets/codenames/card_blue_3.jpg'),
+  assetUrl('assets/codenames/card_blue_4.jpg'),
+  assetUrl('assets/codenames/card_blue_5.jpg'),
+  assetUrl('assets/codenames/card_blue_6.jpg'),
+  assetUrl('assets/codenames/card_blue_7.jpg'),
+  assetUrl('assets/codenames/card_blue_8.jpg'),
+  assetUrl('assets/codenames/card_blue_9.jpg'),
+  assetUrl('assets/codenames/card_blue_10.jpg'),
+  assetUrl('assets/codenames/card_blue_11.jpg'),
+  assetUrl('assets/codenames/card_blue_12.jpg'),
 ];
 
 const RED_REVEALED_CARDS = [
-  '/assets/codenames/card_red_1.jpg',
-  '/assets/codenames/card_red_2.jpg',
-  '/assets/codenames/card_red_3.jpg',
-  '/assets/codenames/card_red_4.jpg',
-  '/assets/codenames/card_red_5.jpg',
-  '/assets/codenames/card_red_6.jpg',
+  assetUrl('assets/codenames/card_red_1.jpg'),
+  assetUrl('assets/codenames/card_red_2.jpg'),
+  assetUrl('assets/codenames/card_red_3.jpg'),
+  assetUrl('assets/codenames/card_red_4.jpg'),
+  assetUrl('assets/codenames/card_red_5.jpg'),
+  assetUrl('assets/codenames/card_red_6.jpg'),
 ];
 
 const NEUTRAL_REVEALED_CARDS = [
-  '/assets/codenames/card_neutral_1.jpg',
-  '/assets/codenames/card_neutral_2.jpg',
-  '/assets/codenames/card_neutral_3.jpg',
-  '/assets/codenames/card_neutral_4.jpg',
+  assetUrl('assets/codenames/card_neutral_1.jpg'),
+  assetUrl('assets/codenames/card_neutral_2.jpg'),
+  assetUrl('assets/codenames/card_neutral_3.jpg'),
+  assetUrl('assets/codenames/card_neutral_4.jpg'),
 ];
 
 /**
@@ -255,7 +256,7 @@ export const CodenamesRevealedCoverSVG: React.FC<{
   } else if (role === 'red') {
     imgSrc = RED_REVEALED_CARDS[Math.abs(variant) % RED_REVEALED_CARDS.length];
   } else if (role === 'assassin') {
-    imgSrc = '/assets/codenames/card_assassin.jpg';
+    imgSrc = assetUrl('assets/codenames/card_assassin.jpg');
   } else {
     imgSrc = NEUTRAL_REVEALED_CARDS[Math.abs(variant) % NEUTRAL_REVEALED_CARDS.length];
   }

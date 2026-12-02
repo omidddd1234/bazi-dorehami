@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { assetUrl } from '../utils/assetPath';
 import {
   Plus,
   Minus,
@@ -357,9 +358,8 @@ export const SpyGameView: React.FC<SpyGameViewProps> = ({
           {/* Official Spy Profile Card Emblem */}
           <div className="w-32 h-40 sm:w-36 sm:h-44 rounded-3xl overflow-hidden border-2 border-[#D4AF37] shadow-xl mb-3 bg-[#0D1117]">
             <img
-              src="/assets/app/spy-cover.jpg"
+              src={assetUrl('assets/app/spy-cover.jpg')}
               alt="نمایه بازی جاسوس"
-              referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-top block"
             />
           </div>

@@ -7,15 +7,46 @@
     --font-display: 'Lalezar', 'Vazirmatn', system-ui, sans-serif;
   }
 
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: var(--font-sans);
     direction: rtl;
-    overflow-x: hidden;
   }
 
   h1, h2, .font-display {
     font-family: var(--font-display);
   }
+}
+
+/* Android / iOS Fullscreen Safe-Area Inset Helpers for Capacitor WebView */
+.safe-pt {
+  padding-top: max(0.875rem, env(safe-area-inset-top));
+}
+
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-main-pb {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+.safe-inset-pad {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+.safe-top-offset {
+  top: calc(4.25rem + env(safe-area-inset-top));
 }
 
 .tabular-nums {

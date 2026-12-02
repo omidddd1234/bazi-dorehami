@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { assetUrl } from '../utils/assetPath';
 import {
   Flag,
   Users,
@@ -467,9 +468,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <img
-                  src="/assets/app/spy-cover.jpg"
+                  src={assetUrl('assets/app/spy-cover.jpg')}
                   alt="نمایه بازی جاسوس"
-                  referrerPolicy="no-referrer"
                   className="w-20 h-24 rounded-2xl object-cover object-top border-2 border-[#D4AF37] shadow-xl shrink-0"
                 />
                 <div>
@@ -1067,9 +1067,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
           <div className="rounded-3xl bg-gradient-to-l from-red-900 via-slate-900 to-sky-900 p-6 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-5 border border-[#D4AF37]/40">
             <div className="flex items-center gap-4">
               <img
-                src="/assets/app/codenames-box.jpg"
+                src={assetUrl('assets/app/codenames-box.jpg')}
                 alt="جعبه بازی اسم رمز"
-                referrerPolicy="no-referrer"
                 className="w-24 h-28 rounded-2xl object-cover border-2 border-[#D4AF37] shadow-xl shrink-0"
               />
               <div>
@@ -1095,9 +1094,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
               {/* Step 1: 4-Corner Setup Lobby & 5x5 / 5x4 / Timer Picker */}
               <div className="rounded-2xl bg-[#16161F] border border-white/15 p-4 flex flex-col justify-between gap-3">
                 <img
-                  src="/assets/app/tut-cn-1-lobby.jpg"
+                  src={assetUrl('assets/app/tut-cn-1-lobby.jpg')}
                   alt="لابی انتخاب شخصیت‌ها و چینش ۵×۵ یا ۵×۴"
-                  referrerPolicy="no-referrer"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1116,9 +1114,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
               {/* Step 2: 6 Official Characters Gallery */}
               <div className="rounded-2xl bg-[#16161F] border border-white/15 p-4 flex flex-col justify-between gap-3">
                 <img
-                  src="/assets/app/tut-cn-2-avatars.jpg"
+                  src={assetUrl('assets/app/tut-cn-2-avatars.jpg')}
                   alt="گالری ۶ کاراکتر رسمی اسم رمز"
-                  referrerPolicy="no-referrer"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1137,9 +1134,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
               {/* Step 3: Pass-Device Privacy Curtain */}
               <div className="rounded-2xl bg-[#16161F] border border-white/15 p-4 flex flex-col justify-between gap-3">
                 <img
-                  src="/assets/app/tut-cn-3-curtain.jpg"
+                  src={assetUrl('assets/app/tut-cn-3-curtain.jpg')}
                   alt="پرده محافظ سرگروه"
-                  referrerPolicy="no-referrer"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1158,9 +1154,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
               {/* Step 4: Spymaster Key Map & Lime-Green Target Marking */}
               <div className="rounded-2xl bg-[#16161F] border border-white/15 p-4 flex flex-col justify-between gap-3">
                 <img
-                  src="/assets/app/tut-cn-4-spymaster.jpg"
+                  src={assetUrl('assets/app/tut-cn-4-spymaster.jpg')}
                   alt="دیدن نقشه توسط سرگروه و علامت‌گذاری کارت‌های هدف"
-                  referrerPolicy="no-referrer"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1179,9 +1174,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
               {/* Step 5: Operative Guessing */}
               <div className="rounded-2xl bg-[#16161F] border border-white/15 p-4 flex flex-col justify-between gap-3">
                 <img
-                  src="/assets/app/tut-cn-5-operative.jpg"
+                  src={assetUrl('assets/app/tut-cn-5-operative.jpg')}
                   alt="نوبت حدس مأموران و کارت‌های آشکارشده"
-                  referrerPolicy="no-referrer"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1200,9 +1194,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
               {/* Step 6: Victory Banner */}
               <div className="rounded-2xl bg-[#16161F] border border-white/15 p-4 flex flex-col justify-between gap-3">
                 <img
-                  src="/assets/app/tut-cn-6-victory.jpg"
+                  src={assetUrl('assets/app/tut-cn-6-victory.jpg')}
                   alt="پایان بازی و اعلام تیم برنده"
-                  referrerPolicy="no-referrer"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1224,9 +1217,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-3xl bg-[#0D0D0F] text-[#F5F2EB] border-2 border-[#D4AF37] p-4 shadow-xl flex flex-col justify-between">
               <img
-                src="/assets/app/codenames-cards-sample.jpg"
+                src={assetUrl('assets/app/codenames-cards-sample.jpg')}
                 alt="کارت‌های شخصیت‌های شهروند بی‌طرف و مأموران مخفی"
-                referrerPolicy="no-referrer"
                 className="w-full h-52 object-contain bg-white rounded-2xl border border-white/15 mb-3"
               />
               <div>
@@ -1241,9 +1233,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
 
             <div className="rounded-3xl bg-[#0D0D0F] text-[#F5F2EB] border-2 border-[#D4AF37] p-4 shadow-xl flex flex-col justify-between">
               <img
-                src="/assets/app/tut-cn-5-operative.jpg"
+                src={assetUrl('assets/app/tut-cn-5-operative.jpg')}
                 alt="جدول ۵×۵ کلمات و کارت‌های آشکارشده در جریان بازی"
-                referrerPolicy="no-referrer"
                 className="w-full h-52 object-cover rounded-2xl border border-white/15 mb-3"
               />
               <div>

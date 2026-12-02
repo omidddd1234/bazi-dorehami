@@ -1,11 +1,12 @@
 // Web Audio API Sound Synthesizer, Background Music Manager & 3-Second Alarm Engine (100% Offline)
+import { assetUrl } from './assetPath';
 
 const BG_TRACKS = [
-  '/assets/audio/music-1.mp3',
-  '/assets/audio/music-2.mp3',
-  '/assets/audio/music-3.mp3',
+  assetUrl('assets/audio/music-1.mp3'),
+  assetUrl('assets/audio/music-2.mp3'),
+  assetUrl('assets/audio/music-3.mp3'),
 ] as const;
-const ALARM_SRC = '/assets/audio/alarm.mp3';
+const ALARM_SRC = assetUrl('assets/audio/alarm.mp3');
 const BG_TRACK_STORAGE_KEY = 'bazi_dorehami_last_bg_track';
 
 class SoundEngineClass {
@@ -16,13 +17,24 @@ class SoundEngineClass {
   // Background Music State (music-1.mp3, music-2.mp3 & music-3.mp3)
   private bgAudio: HTMLAudioElement | null = null;
   private currentBgTrackIndex: number = 0;
+  private loadedBgTrackIndex: number = -1;
   private hasInitializedSessionTrack: boolean = false;
   private inAppSpace: boolean = false;
   private unlockListenerAttached: boolean = false;
+  private lifecycleListenerAttached: boolean = false;
+  private audioContextUnlocked: boolean = false;
 
   // 3-Second Alarm Audio State (alarm.mp3)
   private alarmAudio: HTMLAudioElement | null = null;
   private alarmStopTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      this.initSessionTrackIndex();
+      this.attachInteractionUnlock();
+      this.attachLifecycleListeners();
+    }
+  }
 
   public get soundEnabled(): boolean {
     return this._soundEnabled;
@@ -35,6 +47,23 @@ class SoundEngineClass {
       this.stopAlarm();
     } else if (this.inAppSpace) {
       this.resumeOrStartBgMusic();
+    }
+  }
+
+  private initSessionTrackIndex() {
+    if (this.hasInitializedSessionTrack) return;
+    this.hasInitializedSessionTrack = true;
+    try {
+      const lastSaved = localStorage.getItem(BG_TRACK_STORAGE_KEY);
+      const parsed = lastSaved !== null ? parseInt(lastSaved, 10) : -1;
+      const nextIndex =
+        !Number.isNaN(parsed) && parsed >= 0 && parsed < BG_TRACKS.length
+          ? (parsed + 1) % BG_TRACKS.length
+          : 0;
+      this.currentBgTrackIndex = nextIndex;
+      localStorage.setItem(BG_TRACK_STORAGE_KEY, String(nextIndex));
+    } catch {
+      this.currentBgTrackIndex = 0;
     }
   }
 
@@ -56,11 +85,58 @@ class SoundEngineClass {
   }
 
   /**
+   * Unlocks Web Audio API (AudioContext) on first user gesture for Android WebView / iOS Safari.
+   */
+  public unlockAudio() {
+    if (typeof window === 'undefined') return;
+    try {
+      if (!this.audioContextUnlocked) {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) {
+          if (!this.ctx) {
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          // Play a 1-sample silent buffer to permanently unlock WebView audio output
+          const silentBuffer = this.ctx.createBuffer(1, 1, 22050);
+          const src = this.ctx.createBufferSource();
+          src.buffer = silentBuffer;
+          src.connect(this.ctx.destination);
+          src.start(0);
+          this.audioContextUnlocked = true;
+        }
+      } else if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    } catch {
+      // Ignore unlock failures on restricted devices
+    }
+  }
+
+  /**
+   * Synchronously unlocks audio and starts App Space background music right inside a user tap
+   * (e.g., tapping the Logo Motion splash to enter the main game screen).
+   */
+  public unlockAndStartAppSpaceMusic() {
+    this.unlockAudio();
+    this.inAppSpace = true;
+    this.initSessionTrackIndex();
+    if (this._soundEnabled) {
+      this.resumeOrStartBgMusic();
+    }
+  }
+
+  /**
    * Controls whether the user is currently in the App Space (Hub, Tutorials, Words Bank,
    * Players Manager, Settings) after the Logo Motion Splash has finished.
    * - During Logo Motion Splash (`inAppSpace = false`): Background music does NOT play.
    * - Inside any of the 4 games (`inAppSpace = false`): Background music stops/pauses.
-   * - Inside App Space (`inAppSpace = true`): Background music plays and rotates between tracks 1, 2 & 3.
+   * - Immediately after Logo Motion finishes (`inAppSpace = true`): Background music starts
+   *   playing right away and rotates sequentially between tracks 1, 2 & 3.
    */
   public setAppSpaceMusicActive(active: boolean) {
     this.inAppSpace = active;
@@ -71,24 +147,9 @@ class SoundEngineClass {
       return;
     }
 
-    // Initialize session track index once per app launch, advancing to the next track from previous session
-    if (!this.hasInitializedSessionTrack) {
-      this.hasInitializedSessionTrack = true;
-      try {
-        const lastSaved = localStorage.getItem(BG_TRACK_STORAGE_KEY);
-        const parsed = lastSaved !== null ? parseInt(lastSaved, 10) : -1;
-        const nextIndex =
-          !Number.isNaN(parsed) && parsed >= 0 && parsed < BG_TRACKS.length
-            ? (parsed + 1) % BG_TRACKS.length
-            : 0;
-        this.currentBgTrackIndex = nextIndex;
-        localStorage.setItem(BG_TRACK_STORAGE_KEY, String(nextIndex));
-      } catch {
-        this.currentBgTrackIndex = 0;
-      }
-    }
-
+    this.initSessionTrackIndex();
     this.attachInteractionUnlock();
+    this.attachLifecycleListeners();
 
     if (this._soundEnabled) {
       this.resumeOrStartBgMusic();
@@ -99,6 +160,7 @@ class SoundEngineClass {
     if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
     if (!this.bgAudio) {
       const audio = new Audio(BG_TRACKS[this.currentBgTrackIndex]);
+      this.loadedBgTrackIndex = this.currentBgTrackIndex;
       audio.preload = 'auto';
       audio.volume = 0.45;
       audio.addEventListener('ended', () => {
@@ -111,6 +173,7 @@ class SoundEngineClass {
         }
         if (this.bgAudio) {
           this.bgAudio.src = BG_TRACKS[this.currentBgTrackIndex];
+          this.loadedBgTrackIndex = this.currentBgTrackIndex;
           this.bgAudio.currentTime = 0;
           if (this.inAppSpace && this._soundEnabled) {
             this.bgAudio.play().catch(() => {});
@@ -124,16 +187,20 @@ class SoundEngineClass {
 
   private resumeOrStartBgMusic() {
     if (!this.inAppSpace || !this._soundEnabled) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
     const audio = this.ensureBgAudio();
     if (!audio) return;
-    const expectedSrc = BG_TRACKS[this.currentBgTrackIndex];
-    if (!audio.src.endsWith(expectedSrc)) {
-      audio.src = expectedSrc;
+    if (this.loadedBgTrackIndex !== this.currentBgTrackIndex) {
+      audio.src = BG_TRACKS[this.currentBgTrackIndex];
+      this.loadedBgTrackIndex = this.currentBgTrackIndex;
     }
     if (audio.paused) {
-      audio.play().catch(() => {
-        // Autoplay blocked until first interaction; unlock listener will start it
-      });
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Autoplay blocked until first touch in WebView; global unlock listener will start immediately
+        });
+      }
     }
   }
 
@@ -152,13 +219,38 @@ class SoundEngineClass {
     this.unlockListenerAttached = true;
 
     const tryUnlock = () => {
-      if (this.inAppSpace && this._soundEnabled && this.bgAudio && this.bgAudio.paused) {
-        this.bgAudio.play().catch(() => {});
+      this.unlockAudio();
+      if (this.inAppSpace && this._soundEnabled) {
+        const audio = this.ensureBgAudio();
+        if (audio && audio.paused) {
+          audio.play().catch(() => {});
+        }
       }
     };
 
+    window.addEventListener('touchstart', tryUnlock, { passive: true });
     window.addEventListener('pointerdown', tryUnlock, { passive: true });
+    window.addEventListener('click', tryUnlock, { passive: true });
     window.addEventListener('keydown', tryUnlock, { passive: true });
+  }
+
+  private attachLifecycleListeners() {
+    if (this.lifecycleListenerAttached || typeof document === 'undefined') return;
+    this.lifecycleListenerAttached = true;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.pauseBgMusic();
+        this.stopAlarm();
+      } else if (this.inAppSpace && this._soundEnabled) {
+        this.resumeOrStartBgMusic();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      this.pauseBgMusic();
+      this.stopAlarm();
+    });
   }
 
   public stopAlarm() {
