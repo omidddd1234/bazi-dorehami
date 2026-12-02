@@ -300,7 +300,8 @@ export const RolePortraitSVG: React.FC<{
         <img
           src={imgSrc}
           alt=""
-          loading="eager"
+          loading="lazy"
+          decoding="async"
           onError={() => setImgFailed(true)}
           className="w-full h-full object-cover object-top block"
         />

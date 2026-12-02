@@ -23,6 +23,7 @@ class SoundEngineClass {
   private unlockListenerAttached: boolean = false;
   private lifecycleListenerAttached: boolean = false;
   private audioContextUnlocked: boolean = false;
+  private bgAutoplayUnlocked: boolean = false;
 
   // 3-Second Alarm Audio State (alarm.mp3)
   private alarmAudio: HTMLAudioElement | null = null;
@@ -70,7 +71,7 @@ class SoundEngineClass {
   private getContext(): AudioContext | null {
     if (!this._soundEnabled) return null;
     if (typeof window === 'undefined') return null;
-    if (!this.ctx) {
+    if (!this.ctx || this.ctx.state === 'closed') {
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -85,7 +86,7 @@ class SoundEngineClass {
   }
 
   /**
-   * Unlocks Web Audio API (AudioContext) on first user gesture for Android WebView / iOS Safari.
+   * Unlocks the singleton Web Audio API AudioContext once on first user gesture.
    */
   public unlockAudio() {
     if (typeof window === 'undefined') return;
@@ -95,17 +96,24 @@ class SoundEngineClass {
           window.AudioContext ||
           (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         if (AudioCtx) {
-          if (!this.ctx) {
+          if (!this.ctx || this.ctx.state === 'closed') {
             this.ctx = new AudioCtx();
           }
           if (this.ctx.state === 'suspended') {
             this.ctx.resume().catch(() => {});
           }
-          // Play a 1-sample silent buffer to permanently unlock WebView audio output
+          // Play a 1-sample silent buffer once to unlock mobile audio output
           const silentBuffer = this.ctx.createBuffer(1, 1, 22050);
           const src = this.ctx.createBufferSource();
           src.buffer = silentBuffer;
           src.connect(this.ctx.destination);
+          src.onended = () => {
+            try {
+              src.disconnect();
+            } catch {
+              // Ignore
+            }
+          };
           src.start(0);
           this.audioContextUnlocked = true;
         }
@@ -118,8 +126,7 @@ class SoundEngineClass {
   }
 
   /**
-   * Synchronously unlocks audio and starts App Space background music right inside a user tap
-   * (e.g., tapping the Logo Motion splash to enter the main game screen).
+   * Synchronously unlocks audio and starts App Space background music right inside a user tap.
    */
   public unlockAndStartAppSpaceMusic() {
     this.unlockAudio();
@@ -130,14 +137,6 @@ class SoundEngineClass {
     }
   }
 
-  /**
-   * Controls whether the user is currently in the App Space (Hub, Tutorials, Words Bank,
-   * Players Manager, Settings) after the Logo Motion Splash has finished.
-   * - During Logo Motion Splash (`inAppSpace = false`): Background music does NOT play.
-   * - Inside any of the 4 games (`inAppSpace = false`): Background music stops/pauses.
-   * - Immediately after Logo Motion finishes (`inAppSpace = true`): Background music starts
-   *   playing right away and rotates sequentially between tracks 1, 2 & 3.
-   */
   public setAppSpaceMusicActive(active: boolean) {
     this.inAppSpace = active;
     if (typeof window === 'undefined') return;
@@ -161,10 +160,10 @@ class SoundEngineClass {
     if (!this.bgAudio) {
       const audio = new Audio(BG_TRACKS[this.currentBgTrackIndex]);
       this.loadedBgTrackIndex = this.currentBgTrackIndex;
-      audio.preload = 'auto';
+      // Use 'metadata' so large MP3 files stream cleanly on demand instead of freezing initial load
+      audio.preload = 'metadata';
       audio.volume = 0.45;
       audio.addEventListener('ended', () => {
-        // Rotate to the next track in the 3-track cycle when current track finishes
         this.currentBgTrackIndex = (this.currentBgTrackIndex + 1) % BG_TRACKS.length;
         try {
           localStorage.setItem(BG_TRACK_STORAGE_KEY, String(this.currentBgTrackIndex));
@@ -196,10 +195,14 @@ class SoundEngineClass {
     }
     if (audio.paused) {
       const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          // Autoplay blocked until first touch in WebView; global unlock listener will start immediately
-        });
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            this.bgAutoplayUnlocked = true;
+          })
+          .catch(() => {
+            // Autoplay blocked until first touch; unlock listener will retry once
+          });
       }
     }
   }
@@ -218,19 +221,40 @@ class SoundEngineClass {
     if (this.unlockListenerAttached || typeof window === 'undefined') return;
     this.unlockListenerAttached = true;
 
+    const cleanupUnlockListeners = () => {
+      window.removeEventListener('pointerdown', tryUnlock);
+      window.removeEventListener('keydown', tryUnlock);
+      this.unlockListenerAttached = false;
+    };
+
     const tryUnlock = () => {
-      this.unlockAudio();
-      if (this.inAppSpace && this._soundEnabled) {
+      if (!this.audioContextUnlocked) {
+        this.unlockAudio();
+      }
+      if (this.inAppSpace && this._soundEnabled && !this.bgAutoplayUnlocked) {
         const audio = this.ensureBgAudio();
         if (audio && audio.paused) {
-          audio.play().catch(() => {});
+          audio
+            .play()
+            .then(() => {
+              this.bgAutoplayUnlocked = true;
+              if (this.audioContextUnlocked) {
+                cleanupUnlockListeners();
+              }
+            })
+            .catch(() => {});
+        } else if (audio && !audio.paused) {
+          this.bgAutoplayUnlocked = true;
+          if (this.audioContextUnlocked) {
+            cleanupUnlockListeners();
+          }
         }
+      } else if (this.audioContextUnlocked && this.bgAutoplayUnlocked) {
+        cleanupUnlockListeners();
       }
     };
 
-    window.addEventListener('touchstart', tryUnlock, { passive: true });
     window.addEventListener('pointerdown', tryUnlock, { passive: true });
-    window.addEventListener('click', tryUnlock, { passive: true });
     window.addEventListener('keydown', tryUnlock, { passive: true });
   }
 
@@ -242,14 +266,25 @@ class SoundEngineClass {
       if (document.hidden) {
         this.pauseBgMusic();
         this.stopAlarm();
-      } else if (this.inAppSpace && this._soundEnabled) {
-        this.resumeOrStartBgMusic();
+        if (this.ctx && this.ctx.state === 'running') {
+          this.ctx.suspend().catch(() => {});
+        }
+      } else {
+        if (this.ctx && this.ctx.state === 'suspended' && this._soundEnabled) {
+          this.ctx.resume().catch(() => {});
+        }
+        if (this.inAppSpace && this._soundEnabled) {
+          this.resumeOrStartBgMusic();
+        }
       }
     });
 
     window.addEventListener('pagehide', () => {
       this.pauseBgMusic();
       this.stopAlarm();
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      }
     });
   }
 
@@ -279,6 +314,19 @@ class SoundEngineClass {
     }
   }
 
+  private connectAutoCleanup(osc: OscillatorNode, gain: GainNode, ctx: AudioContext) {
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch {
+        // Ignore
+      }
+    };
+  }
+
   public playClick() {
     if (this.inAppSpace && this._soundEnabled && this.bgAudio && this.bgAudio.paused) {
       this.bgAudio.play().catch(() => {});
@@ -295,8 +343,7 @@ class SoundEngineClass {
       gain.gain.setValueAtTime(0.12, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
+      this.connectAutoCleanup(osc, gain, ctx);
       osc.start();
       osc.stop(ctx.currentTime + 0.05);
     } catch {
@@ -317,8 +364,7 @@ class SoundEngineClass {
       gain.gain.setValueAtTime(0.08, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
+      this.connectAutoCleanup(osc, gain, ctx);
       osc.start();
       osc.stop(ctx.currentTime + 0.04);
     } catch {
@@ -347,8 +393,7 @@ class SoundEngineClass {
         gain.gain.setValueAtTime(0.2, ctx.currentTime + offset);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.12);
 
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+        this.connectAutoCleanup(osc, gain, ctx);
         osc.start(ctx.currentTime + offset);
         osc.stop(ctx.currentTime + offset + 0.13);
       };
@@ -367,7 +412,7 @@ class SoundEngineClass {
     const ctx = this.getContext();
     if (!ctx) return;
     try {
-      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -378,8 +423,7 @@ class SoundEngineClass {
         gain.gain.setValueAtTime(0.18, startTime);
         gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
 
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+        this.connectAutoCleanup(osc, gain, ctx);
         osc.start(startTime);
         osc.stop(startTime + 0.24);
       });
@@ -402,8 +446,7 @@ class SoundEngineClass {
       gain.gain.setValueAtTime(0.22, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
+      this.connectAutoCleanup(osc, gain, ctx);
       osc.start();
       osc.stop(ctx.currentTime + 0.32);
     } catch {
@@ -412,9 +455,7 @@ class SoundEngineClass {
   }
 
   /**
-   * Plays 3 seconds of the uploaded `alarm.mp3` siren sound when:
-   * - Any game timer runs out, OR
-   * - A hand/round finishes and win/loss is announced.
+   * Plays 3 seconds of the uploaded `alarm.mp3` siren sound when a timer runs out or a round finishes.
    */
   public playAlarmExplosion() {
     this.vibrate([400, 100, 500]);
@@ -429,14 +470,13 @@ class SoundEngineClass {
 
       if (!this.alarmAudio) {
         this.alarmAudio = new Audio(ALARM_SRC);
-        this.alarmAudio.preload = 'auto';
+        this.alarmAudio.preload = 'metadata';
         this.alarmAudio.volume = 0.85;
       }
 
       this.alarmAudio.currentTime = 0;
       this.alarmAudio.play().catch(() => {});
 
-      // Stop exactly after 3 seconds (3000ms) as requested
       this.alarmStopTimeout = setTimeout(() => {
         if (this.alarmAudio) {
           try {
@@ -455,4 +495,3 @@ class SoundEngineClass {
 }
 
 export const SoundEngine = new SoundEngineClass();
-

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Plus,
   Minus,
@@ -40,6 +40,98 @@ import {
   pickNonRepeatingWord,
 } from '../utils/gameLogic';
 import { SoundEngine } from '../utils/soundEngine';
+
+interface PantomimeCountdownTimerProps {
+  initialSeconds: number;
+  resetKey: number;
+  extraSecondsAdded: number;
+  isRunning: boolean;
+  isFreeMode: boolean;
+  onToggleRun: () => void;
+  onTimeExpired: () => void;
+}
+
+const PantomimeCountdownTimer: React.FC<PantomimeCountdownTimerProps> = React.memo(
+  ({
+    initialSeconds,
+    resetKey,
+    extraSecondsAdded,
+    isRunning,
+    isFreeMode,
+    onToggleRun,
+    onTimeExpired,
+  }) => {
+    const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+    const prevExtraRef = useRef(extraSecondsAdded);
+    const expiredFiredRef = useRef(false);
+    const onTimeExpiredRef = useRef(onTimeExpired);
+
+    useEffect(() => {
+      onTimeExpiredRef.current = onTimeExpired;
+    }, [onTimeExpired]);
+
+    useEffect(() => {
+      setSecondsLeft(initialSeconds);
+      prevExtraRef.current = extraSecondsAdded;
+      expiredFiredRef.current = false;
+    }, [initialSeconds, resetKey]);
+
+    useEffect(() => {
+      const delta = extraSecondsAdded - prevExtraRef.current;
+      if (delta > 0) {
+        setSecondsLeft((prev) => prev + delta);
+        prevExtraRef.current = extraSecondsAdded;
+      }
+    }, [extraSecondsAdded]);
+
+    useEffect(() => {
+      if (!isRunning || isFreeMode) return;
+      const interval = window.setInterval(() => {
+        setSecondsLeft((prev) => {
+          if (prev <= 1) {
+            window.clearInterval(interval);
+            return 0;
+          }
+          if (prev <= 11) {
+            SoundEngine.playWarningBeep(prev <= 6 ? 2 : 1);
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => window.clearInterval(interval);
+    }, [isRunning, isFreeMode]);
+
+    useEffect(() => {
+      if (isRunning && !isFreeMode && secondsLeft === 0 && !expiredFiredRef.current) {
+        expiredFiredRef.current = true;
+        SoundEngine.playAlarmExplosion();
+        onTimeExpiredRef.current();
+      }
+    }, [secondsLeft, isRunning, isFreeMode]);
+
+    return (
+      <div
+        onClick={() => {
+          if (!isFreeMode) {
+            SoundEngine.playClick();
+            onToggleRun();
+          }
+        }}
+        title="برای توقف یا ادامه تایمر ضربه بزنید"
+        className={`flex items-center gap-2.5 px-5 py-2 rounded-full cursor-pointer transition-colors ${
+          secondsLeft <= 10 && !isFreeMode
+            ? 'bg-red-600 shadow-md'
+            : 'bg-black/20 hover:bg-black/30'
+        }`}
+      >
+        <span className="text-2xl sm:text-3xl font-black tracking-wider tabular-nums">
+          {isFreeMode ? 'بدون زمان' : formatTimerMMSS(secondsLeft)}
+        </span>
+        <Clock className="w-6 h-6 text-white" />
+      </div>
+    );
+  }
+);
 
 interface PantomimeGameViewProps {
   players: Player[];
@@ -272,7 +364,9 @@ export const PantomimeGameView: React.FC<PantomimeGameViewProps> = ({
   const [currentCategoryName, setCurrentCategoryName] = useState('');
   const [basePoints, setBasePoints] = useState(4);
   const [isGoldenWordTurn, setIsGoldenWordTurn] = useState(false);
-  const [remainingSeconds, setRemainingSeconds] = useState(105);
+  const [turnDurationSeconds, setTurnDurationSeconds] = useState(105);
+  const [timerResetKey, setTimerResetKey] = useState(0);
+  const [extraSecondsAdded, setExtraSecondsAdded] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [hasSwappedWord, setHasSwappedWord] = useState(false);
   const [turnBannerMessage, setTurnBannerMessage] = useState<string | null>(null);
@@ -283,36 +377,9 @@ export const PantomimeGameView: React.FC<PantomimeGameViewProps> = ({
     CONTEST_MODES.find((m) => m.id === settings.pantomimeMode) || CONTEST_MODES[0];
   const currentWord = turnQueueWords[turnWordIndex] || '';
 
-  // Countdown Effect during Acting phase
-  useEffect(() => {
-    if (phase !== 'acting' || !timerRunning || settings.pantomimeMode === 'free') {
-      return;
-    }
-
-    const interval = setInterval(() => {
-      setRemainingSeconds((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          return 0;
-        }
-        if (prev <= 11) {
-          SoundEngine.playWarningBeep(prev <= 6 ? 2 : 1);
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [phase, timerRunning, settings.pantomimeMode]);
-
-  // Handle timer reaching 0
-  useEffect(() => {
-    if (phase === 'acting' && timerRunning && remainingSeconds === 0 && settings.pantomimeMode !== 'free') {
-      setTimerRunning(false);
-      SoundEngine.playAlarmExplosion();
-      handleTimeExpired();
-    }
-  }, [remainingSeconds, phase, timerRunning, settings.pantomimeMode]);
+  const handleToggleTimerRunning = useCallback(() => {
+    setTimerRunning((r) => !r);
+  }, []);
 
   const handleChangeTeamCount = (delta: number) => {
     SoundEngine.playClick();
@@ -455,7 +522,9 @@ export const PantomimeGameView: React.FC<PantomimeGameViewProps> = ({
     setCurrentCategoryName(batch.categoryLabel);
     setBasePoints(points);
     setIsGoldenWordTurn(isGolden);
-    setRemainingSeconds(dur);
+    setTurnDurationSeconds(dur);
+    setExtraSecondsAdded(0);
+    setTimerResetKey((k) => k + 1);
     setHasSwappedWord(false);
     setShowFoulModalInActing(false);
     setPhase('acting');
@@ -659,11 +728,11 @@ export const PantomimeGameView: React.FC<PantomimeGameViewProps> = ({
       settings.pantomimeMode === 'speed' || settings.pantomimeMode === 'sound';
 
     return (
-      <div className="relative min-h-[calc(100vh-120px)] w-full bg-[#2B56A8] text-white flex flex-col justify-between items-center py-6 px-4 overflow-hidden select-none">
+      <div className="relative min-h-[calc(100dvh-120px)] w-full bg-[#2B56A8] text-white flex flex-col justify-between items-center py-6 px-4 overflow-x-hidden select-none">
         {/* Concentric Target Circles Backdrop (Exact match to Screenshot 05ec2fdd.jpg) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
         >
           <div className="w-[540px] h-[540px] rounded-full bg-white/[0.03]" />
           <div className="absolute w-[390px] h-[390px] rounded-full bg-white/[0.04]" />
@@ -671,29 +740,20 @@ export const PantomimeGameView: React.FC<PantomimeGameViewProps> = ({
           <div className="absolute w-[125px] h-[125px] rounded-full bg-white/[0.06]" />
         </div>
 
-        {/* Top Zone: Timer & Active Team Indicator */}
+        {/* Top Zone: Isolated Timer & Active Team Indicator */}
         <div className="relative z-10 w-full max-w-md flex flex-col items-center">
-          <div
-            onClick={() => {
-              if (settings.pantomimeMode !== 'free') {
-                SoundEngine.playClick();
-                setTimerRunning((r) => !r);
-              }
+          <PantomimeCountdownTimer
+            initialSeconds={turnDurationSeconds}
+            resetKey={timerResetKey}
+            extraSecondsAdded={extraSecondsAdded}
+            isRunning={timerRunning}
+            isFreeMode={settings.pantomimeMode === 'free'}
+            onToggleRun={handleToggleTimerRunning}
+            onTimeExpired={() => {
+              setTimerRunning(false);
+              handleTimeExpired();
             }}
-            title="برای توقف یا ادامه تایمر ضربه بزنید"
-            className={`flex items-center gap-2.5 px-5 py-2 rounded-full cursor-pointer transition ${
-              remainingSeconds <= 10 && settings.pantomimeMode !== 'free'
-                ? 'bg-red-600/90 animate-pulse shadow-lg'
-                : 'bg-black/15 hover:bg-black/25'
-            }`}
-          >
-            <span className="text-2xl sm:text-3xl font-black tracking-wider tabular-nums">
-              {settings.pantomimeMode === 'free'
-                ? 'بدون زمان'
-                : formatTimerMMSS(remainingSeconds)}
-            </span>
-            <Clock className="w-6 h-6 text-white" />
-          </div>
+          />
 
           <div className="mt-2 flex items-center gap-2 text-xs sm:text-sm font-bold text-sky-200">
             <span>نوبت: {activeTeam.name}</span>
@@ -710,7 +770,7 @@ export const PantomimeGameView: React.FC<PantomimeGameViewProps> = ({
                 type="button"
                 onClick={() => {
                   SoundEngine.playClick();
-                  setRemainingSeconds((s) => s + 30);
+                  setExtraSecondsAdded((s) => s + 30);
                 }}
                 className="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold transition cursor-pointer"
               >
@@ -849,7 +909,7 @@ export const PantomimeGameView: React.FC<PantomimeGameViewProps> = ({
   // RENDER 2: SKY-BLUE & GLOSSY PINK-PILL CONTAINER (Setup, Help, Scoreboard, Topic Select)
   // =========================================================================
   return (
-    <div className="min-h-[calc(100vh-120px)] w-full bg-gradient-to-b from-[#7CE8FF] via-[#5AC8FA] to-[#3B82F6] py-3 px-3 sm:px-6 pb-20 flex flex-col items-center justify-between select-none">
+    <div className="min-h-[calc(100dvh-120px)] w-full bg-gradient-to-b from-[#7CE8FF] via-[#5AC8FA] to-[#3B82F6] py-3 px-3 sm:px-6 pb-20 flex flex-col items-center justify-between select-none">
       {/* Top Utility Bar (Word Bank & Full Encyclopedia links) */}
       <div className="w-full max-w-md flex items-center justify-between gap-2 mb-4">
         <button
@@ -1148,7 +1208,7 @@ export const PantomimeGameView: React.FC<PantomimeGameViewProps> = ({
       {showModeDropdown && (
         <div
           onClick={() => setShowModeDropdown(false)}
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}

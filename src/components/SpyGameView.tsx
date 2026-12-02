@@ -360,6 +360,8 @@ export const SpyGameView: React.FC<SpyGameViewProps> = ({
             <img
               src={assetUrl('assets/app/spy-cover.jpg')}
               alt="نمایه بازی جاسوس"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover object-top block"
             />
           </div>

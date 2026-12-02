@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useCallback, useState, useMemo } from 'react';
 import {
   Check,
   RotateCcw,
@@ -65,7 +65,7 @@ export const DowrGameView: React.FC<DowrGameViewProps> = ({
   const [currentWord, setCurrentWord] = useState('');
   const [timerRunning, setTimerRunning] = useState(false);
   const [roundDuration, setRoundDuration] = useState(settings.dowrTimerSeconds);
-  const [remainingSeconds, setRemainingSeconds] = useState(settings.dowrTimerSeconds);
+  const [isUrgent, setIsUrgent] = useState(false);
   const [teamScores, setTeamScores] = useState<Record<string, number>>({});
   const [penaltyCooldown, setPenaltyCooldown] = useState(0);
   const [lastCheatNotice, setLastCheatNotice] = useState('');
@@ -89,7 +89,7 @@ export const DowrGameView: React.FC<DowrGameViewProps> = ({
       : settings.dowrTimerSeconds;
 
     setRoundDuration(actualDuration);
-    setRemainingSeconds(actualDuration);
+    setIsUrgent(false);
     grabNextDowrWord();
     setLastCheatNotice('');
     setPenaltyCooldown(0);
@@ -162,7 +162,10 @@ export const DowrGameView: React.FC<DowrGameViewProps> = ({
     setPhase('exploded');
   };
 
-  const isUrgent = remainingSeconds > 0 && remainingSeconds <= 15;
+  const handleRemainingChange = useCallback((sec: number) => {
+    const urgent = sec > 0 && sec <= 15;
+    setIsUrgent((prev) => (prev === urgent ? prev : urgent));
+  }, []);
 
   return (
     <div className="max-w-3xl mx-auto py-4 px-4 pb-24">
@@ -558,7 +561,7 @@ export const DowrGameView: React.FC<DowrGameViewProps> = ({
             initialSeconds={roundDuration}
             isRunning={timerRunning}
             onToggleRun={() => setTimerRunning((r) => !r)}
-            onRemainingChange={setRemainingSeconds}
+            onRemainingChange={handleRemainingChange}
             onTimeUp={handleBombExplosion}
             hiddenNumbers={settings.dowrHiddenTimer}
             urgentThresholdSeconds={15}
@@ -602,12 +605,8 @@ export const DowrGameView: React.FC<DowrGameViewProps> = ({
               <div className="text-xs text-stone-400 mb-1">
                 کلمه را بدون گفتن اجزای آن توضیح دهید:
               </div>
-              <div
-                className={`text-3xl sm:text-4xl font-black text-[#1A1F1C] dark:text-[#FCE79C] transition ${
-                  !timerRunning ? 'blur-lg select-none' : ''
-                }`}
-              >
-                {currentWord}
+              <div className="text-3xl sm:text-4xl font-black text-[#1A1F1C] dark:text-[#FCE79C] select-none">
+                {timerRunning ? currentWord : '• • • • •'}
               </div>
               {!timerRunning && (
                 <div className="mt-2 text-xs font-bold text-amber-600">

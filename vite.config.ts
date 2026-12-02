@@ -22,15 +22,13 @@ export default defineConfig(() => {
           'pwa-maskable-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
-          'screenshot-narrow.png',
-          'screenshot-wide.png',
         ],
         manifest: {
           id: '/',
           name: 'بازی دورهمی',
           short_name: 'بازی دورهمی',
           description:
-            'مجموعه کامل بازی‌های دورهمی ایرانی شامل جاسوس حرفه‌ای (۲۴ نقش و ۸ سناریو)، پانتومیم (ادابازی)، بازی دُور و بازی اسم رمز بدون نیاز به اینترنت.',
+            'مجموعه بازی‌های دورهمی ایرانی شامل جاسوس، پانتومیم (ادابازی)، دُور و اسم رمز — کاملاً آفلاین و بدون نیاز به اینترنت.',
           theme_color: '#115738',
           background_color: '#F6F4EC',
           display: 'standalone',
@@ -119,16 +117,31 @@ export default defineConfig(() => {
           },
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff2,mp3,wav,ogg,json}'],
-          globIgnores: ['**/assets/aistudio/**'],
-          maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
+          // Precache ONLY lightweight core shell, local fonts, JSON, SVGs and PWA icons
+          // so Android Chrome never freezes downloading 25+ MB of audio/images on first visit.
+          globPatterns: ['**/*.{js,css,html,woff2,json,svg,ico}'],
+          globIgnores: [
+            '**/assets/aistudio/**',
+            '**/assets/audio/**',
+            '**/assets/codenames/**',
+            '**/assets/roles/**',
+            '**/assets/scenarios/**',
+            '**/assets/app/**',
+            '**/screenshot-*.png',
+          ],
+          maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/sw\.js$/, /^\/manifest\.webmanifest$/],
+          navigateFallbackDenylist: [
+            /^\/sw\.js$/,
+            /^\/manifest\.webmanifest$/,
+            /^\/\.well-known\//,
+          ],
           runtimeCaching: [
             {
+              // Audio assets with Range Requests support for smooth Chrome Android streaming & offline playback
               urlPattern: /\.(?:mp3|wav|ogg)$/i,
               handler: 'CacheFirst',
               options: {
@@ -144,12 +157,13 @@ export default defineConfig(() => {
               },
             },
             {
+              // All game artwork, character portraits, and UI images cached on demand with CacheFirst
               urlPattern: /\.(?:png|jpg|jpeg|svg|webp|ico)$/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'image-assets-cache',
                 expiration: {
-                  maxEntries: 250,
+                  maxEntries: 300,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {
@@ -192,7 +206,13 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
-          // Strip raw AI Studio upload archive from dist so Cloudflare deploy & offline cache stay lean
+          // Ensure public/.well-known (for PWABuilder TWA assetlinks.json) is copied into dist/.well-known
+          const wellKnownSrc = path.resolve(__dirname, 'public/.well-known');
+          const wellKnownDist = path.resolve(distDir, '.well-known');
+          if (fs.existsSync(distDir) && fs.existsSync(wellKnownSrc)) {
+            fs.cpSync(wellKnownSrc, wellKnownDist, {recursive: true, force: true});
+          }
+          // Strip raw AI Studio upload archive from dist so Cloudflare deploy stays lean
           const rawAiStudioDir = path.resolve(distDir, 'assets/aistudio');
           if (fs.existsSync(rawAiStudioDir)) {
             fs.rmSync(rawAiStudioDir, {recursive: true, force: true});

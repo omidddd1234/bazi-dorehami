@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Home,
   Users,
@@ -134,7 +134,10 @@ export default function App() {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
       if (saved) {
-        return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return { ...DEFAULT_SETTINGS, ...parsed };
+        }
       }
     } catch {
       // Fallback
@@ -145,21 +148,27 @@ export default function App() {
   const [usedWordsHistory, setUsedWordsHistory] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.USED_WORDS);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed.filter((w): w is string => typeof w === 'string');
+      }
     } catch {
       // Fallback
     }
     return [];
   });
 
-  // Support ?autostart=1 and PWA manifest shortcuts (?game=spy|pantomime|dowr|codenames)
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false);
+  }, []);
+
+  // Handle ?autostart=1 and PWA manifest shortcuts (?game=spy|pantomime|dowr|codenames) ONCE on mount
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const shortcutGame = params.get('game');
     if (params.get('autostart') === '1') {
       setShowSplash(false);
       setActiveGame('spy');
-      document.body.dataset.state = 'playing';
     } else if (
       shortcutGame === 'spy' ||
       shortcutGame === 'pantomime' ||
@@ -168,19 +177,25 @@ export default function App() {
     ) {
       setShowSplash(false);
       setActiveGame(shortcutGame);
-      document.body.dataset.state = 'playing';
-    } else {
-      document.body.dataset.state = showSplash ? 'splash' : activeGame === 'none' ? 'title' : 'playing';
     }
+  }, []);
+
+  // Sync body state attribute cleanly without re-evaluating URL params
+  useEffect(() => {
+    document.body.dataset.state = showSplash
+      ? 'splash'
+      : activeGame === 'none'
+        ? 'title'
+        : 'playing';
   }, [activeGame, showSplash]);
 
-  // Control background music (music-1.mp3 & music-2.mp3):
+  // Control background music (music-1.mp3, music-2.mp3 & music-3.mp3):
   // - Do NOT play during LogoMotionSplash (`showSplash === true`)
   // - Play ONLY in app spaces (`activeGame === 'none'`)
   // - Stop immediately when entering any game (`activeGame !== 'none'`)
   useEffect(() => {
     SoundEngine.setAppSpaceMusicActive(!showSplash && activeGame === 'none');
-  }, [showSplash, activeGame, activeTab]);
+  }, [showSplash, activeGame]);
 
   // Persist players
   useEffect(() => {
@@ -238,10 +253,14 @@ export default function App() {
 
   const handleResetAllData = () => {
     SoundEngine.playClick();
-    localStorage.removeItem(STORAGE_KEYS.PLAYERS);
-    localStorage.removeItem(STORAGE_KEYS.CATEGORIES);
-    localStorage.removeItem(STORAGE_KEYS.SETTINGS);
-    localStorage.removeItem(STORAGE_KEYS.USED_WORDS);
+    try {
+      localStorage.removeItem(STORAGE_KEYS.PLAYERS);
+      localStorage.removeItem(STORAGE_KEYS.CATEGORIES);
+      localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+      localStorage.removeItem(STORAGE_KEYS.USED_WORDS);
+    } catch {
+      // Ignore restricted storage errors
+    }
     setPlayers(DEFAULT_PLAYERS);
     setCategories(DEFAULT_CATEGORIES);
     setSettings(DEFAULT_SETTINGS);
@@ -251,15 +270,12 @@ export default function App() {
   const handleEnterGame = (game: ActiveGame) => {
     SoundEngine.playClick();
     setActiveGame(game);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const activePlayerCount = players.filter((p) => p.isActive).length;
-  const totalWordsCount = categories.reduce((acc, c) => acc + c.words.length, 0);
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F4EC] text-[#1A1F1C] dark:bg-[#0D0D0F] dark:text-[#F5F2EB] transition-colors">
-      {showSplash && <LogoMotionSplash onComplete={() => setShowSplash(false)} />}
+    <div className="min-h-[100dvh] flex flex-col bg-[#F6F4EC] text-[#1A1F1C] dark:bg-[#0D0D0F] dark:text-[#F5F2EB] transition-colors">
+      {showSplash && <LogoMotionSplash onComplete={handleSplashComplete} />}
       <OfflineIndicator />
 
       {/* 3-Zone Top Navigation Bar Contract */}
@@ -278,6 +294,7 @@ export default function App() {
           <img
             src={assetUrl('assets/app/logo-dorehami.jpg')}
             alt="نمایه بازی دورهمی"
+            decoding="async"
             className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border border-[#D4AF37]/60 shadow-sm shrink-0"
           />
           <span>بازی دورهمی</span>
@@ -497,10 +514,11 @@ export default function App() {
                 </div>
 
                 <div className="shrink-0">
-                  <div className="w-40 h-40 sm:w-48 sm:h-48 rounded-[32px] overflow-hidden border-2 border-[#D4AF37] shadow-xl bg-[#0D0D0F]">
+                  <div className="w-40 h-40 sm:w-48 sm:h-48 rounded-[32px] overflow-hidden border-2 border-[#D4AF37] shadow-lg bg-[#0D0D0F]">
                     <img
                       src={assetUrl('assets/app/logo-dorehami.jpg')}
                       alt="تصویر بازی دورهمی"
+                      decoding="async"
                       className="w-full h-full object-cover block"
                     />
                   </div>
@@ -511,13 +529,15 @@ export default function App() {
             {/* 4 MAIN GRAPHICAL GAME CARDS */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Card 1: Spy Game (بازی جاسوس) */}
-              <div className="group rounded-[28px] bg-[#F2EFF7] dark:bg-[#16161D] border-2 border-[#E2DEC9] dark:border-[#D4AF37]/40 hover:border-[#115738] dark:hover:border-[#D4AF37] p-6 flex flex-col justify-between transition-all shadow-sm hover:shadow-xl">
+              <div className="group rounded-[28px] bg-[#F2EFF7] dark:bg-[#16161D] border-2 border-[#E2DEC9] dark:border-[#D4AF37]/40 hover:border-[#115738] dark:hover:border-[#D4AF37] p-6 flex flex-col justify-between transition-colors shadow-sm">
                 <div>
                   <div className="flex items-center justify-between gap-4 mb-5">
-                    <div className="w-24 h-28 rounded-2xl overflow-hidden border-2 border-[#D4AF37] shadow-lg shrink-0 bg-[#0D1117] group-hover:scale-105 transition-transform">
+                    <div className="w-24 h-28 rounded-2xl overflow-hidden border-2 border-[#D4AF37] shadow-md shrink-0 bg-[#0D1117]">
                       <img
                         src={assetUrl('assets/app/spy-cover.jpg')}
                         alt="نمایه بازی جاسوس"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover object-top block"
                       />
                     </div>
@@ -610,13 +630,15 @@ export default function App() {
               </div>
 
               {/* Card 4: Codenames (بازی اسم رمز) */}
-              <div className="group rounded-[28px] bg-[#F2EFF7] dark:bg-[#16161D] border-2 border-[#E2DEC9] dark:border-[#D4AF37]/40 hover:border-sky-600 dark:hover:border-[#D4AF37] p-6 flex flex-col justify-between transition-all shadow-sm hover:shadow-xl">
+              <div className="group rounded-[28px] bg-[#F2EFF7] dark:bg-[#16161D] border-2 border-[#E2DEC9] dark:border-[#D4AF37]/40 hover:border-sky-600 dark:hover:border-[#D4AF37] p-6 flex flex-col justify-between transition-colors shadow-sm">
                 <div>
                   <div className="flex items-center justify-between gap-4 mb-5">
-                    <div className="w-24 h-28 rounded-2xl overflow-hidden border-2 border-[#D4AF37] shadow-lg shrink-0 bg-[#18181B] group-hover:scale-105 transition-transform">
+                    <div className="w-24 h-28 rounded-2xl overflow-hidden border-2 border-[#D4AF37] shadow-md shrink-0 bg-[#18181B]">
                       <img
                         src={assetUrl('assets/app/codenames-box.jpg')}
                         alt="نمایه جعبه بازی اسم رمز"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover block"
                       />
                     </div>

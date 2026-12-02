@@ -160,7 +160,7 @@ export const SmartTimer: React.FC<SmartTimerProps> = ({
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               {hiddenNumbers ? (
                 <div className="flex flex-col items-center">
-                  <Volume2 className={`w-7 h-7 ${isUrgent ? 'text-red-400 animate-bounce' : 'text-[#115738] dark:text-[#D4AF37]'}`} />
+                  <Volume2 className={`w-7 h-7 ${isUrgent ? 'text-red-400' : 'text-[#115738] dark:text-[#D4AF37]'}`} />
                   <span className="text-xs font-bold mt-1">زمان مخفی</span>
                 </div>
               ) : (

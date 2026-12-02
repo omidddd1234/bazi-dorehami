@@ -470,7 +470,9 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
                 <img
                   src={assetUrl('assets/app/spy-cover.jpg')}
                   alt="نمایه بازی جاسوس"
-                  className="w-20 h-24 rounded-2xl object-cover object-top border-2 border-[#D4AF37] shadow-xl shrink-0"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-20 h-24 rounded-2xl object-cover object-top border-2 border-[#D4AF37] shadow-md shrink-0"
                 />
                 <div>
                   <h2 className="text-2xl font-bold">دانشنامه جامع بازی جاسوس</h2>
@@ -1069,7 +1071,9 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
               <img
                 src={assetUrl('assets/app/codenames-box.jpg')}
                 alt="جعبه بازی اسم رمز"
-                className="w-24 h-28 rounded-2xl object-cover border-2 border-[#D4AF37] shadow-xl shrink-0"
+                loading="lazy"
+                decoding="async"
+                className="w-24 h-28 rounded-2xl object-cover border-2 border-[#D4AF37] shadow-md shrink-0"
               />
               <div>
                 <h2 className="text-2xl font-bold text-[#FCE79C]">
@@ -1096,6 +1100,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
                 <img
                   src={assetUrl('assets/app/tut-cn-1-lobby.jpg')}
                   alt="لابی انتخاب شخصیت‌ها و چینش ۵×۵ یا ۵×۴"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1116,6 +1122,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
                 <img
                   src={assetUrl('assets/app/tut-cn-2-avatars.jpg')}
                   alt="گالری ۶ کاراکتر رسمی اسم رمز"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1136,6 +1144,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
                 <img
                   src={assetUrl('assets/app/tut-cn-3-curtain.jpg')}
                   alt="پرده محافظ سرگروه"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1156,6 +1166,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
                 <img
                   src={assetUrl('assets/app/tut-cn-4-spymaster.jpg')}
                   alt="دیدن نقشه توسط سرگروه و علامت‌گذاری کارت‌های هدف"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1176,6 +1188,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
                 <img
                   src={assetUrl('assets/app/tut-cn-5-operative.jpg')}
                   alt="نوبت حدس مأموران و کارت‌های آشکارشده"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1196,6 +1210,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
                 <img
                   src={assetUrl('assets/app/tut-cn-6-victory.jpg')}
                   alt="پایان بازی و اعلام تیم برنده"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-44 object-cover rounded-xl border border-[#D4AF37]/40"
                 />
                 <div>
@@ -1219,6 +1235,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
               <img
                 src={assetUrl('assets/app/codenames-cards-sample.jpg')}
                 alt="کارت‌های شخصیت‌های شهروند بی‌طرف و مأموران مخفی"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-52 object-contain bg-white rounded-2xl border border-white/15 mb-3"
               />
               <div>
@@ -1235,6 +1253,8 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
               <img
                 src={assetUrl('assets/app/tut-cn-5-operative.jpg')}
                 alt="جدول ۵×۵ کلمات و کارت‌های آشکارشده در جریان بازی"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-52 object-cover rounded-2xl border border-white/15 mb-3"
               />
               <div>
@@ -1390,7 +1410,7 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-3xl overflow-hidden border-[3px] border-[#D4AF37] bg-[#0D0D0F] text-white shadow-2xl my-auto max-h-[90vh] flex flex-col"
+            className="relative w-full max-w-md rounded-3xl overflow-hidden border-[3px] border-[#D4AF37] bg-[#0D0D0F] text-white shadow-xl my-auto max-h-[90dvh] flex flex-col"
           >
             <button
               type="button"
@@ -1517,7 +1537,7 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-3xl overflow-hidden border-[3px] border-[#D4AF37] bg-[#14101C] text-white shadow-2xl my-auto max-h-[90vh] flex flex-col"
+            className="relative w-full max-w-md rounded-3xl overflow-hidden border-[3px] border-[#D4AF37] bg-[#14101C] text-white shadow-xl my-auto max-h-[90dvh] flex flex-col"
           >
             <button
               type="button"
@@ -1599,7 +1619,7 @@ export const TutorialsHub: React.FC<TutorialsHubProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-3xl overflow-hidden border-[3px] border-[#D4AF37] bg-[#0D0D0F] text-white shadow-2xl my-auto max-h-[90vh] flex flex-col"
+            className="relative w-full max-w-md rounded-3xl overflow-hidden border-[3px] border-[#D4AF37] bg-[#0D0D0F] text-white shadow-xl my-auto max-h-[90dvh] flex flex-col"
           >
             <button
               type="button"

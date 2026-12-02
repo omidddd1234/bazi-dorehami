@@ -136,6 +136,8 @@ export const CodenamesSpyAvatarSVG: React.FC<{
       <img
         src={imgSrc}
         alt={char.nameFa}
+        loading="lazy"
+        decoding="async"
         draggable={false}
         className="w-full h-full object-cover object-center scale-[1.08]"
       />
@@ -167,6 +169,8 @@ export const CodenamesHalfBodyBustSVG: React.FC<{
       <img
         src={imgSrc}
         alt={char.nameFa}
+        loading="lazy"
+        decoding="async"
         draggable={false}
         className="w-full h-full object-cover object-top"
       />
@@ -186,6 +190,8 @@ export const CodenamesInstructorAvatarSVG: React.FC<{ className?: string }> = ({
     <img
       src={assetUrl('assets/codenames/instructor_circle.jpg')}
       alt="مربی آموزش"
+      loading="lazy"
+      decoding="async"
       draggable={false}
       className="w-full h-full object-cover object-top"
     />
@@ -265,6 +271,8 @@ export const CodenamesRevealedCoverSVG: React.FC<{
     <img
       src={imgSrc}
       alt="کارت آشکارشده"
+      loading="lazy"
+      decoding="async"
       draggable={false}
       className={`object-cover object-center select-none ${className}`}
     />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Eye,
   EyeOff,
@@ -45,6 +45,78 @@ const playWarningBeep = () => SoundEngine.playWarningBeep(2);
 const playSuccess = () => SoundEngine.playSuccess();
 const playAlarmExplosion = () => SoundEngine.playAlarmExplosion();
 const triggerVibrate = (pattern: number | number[]) => SoundEngine.vibrate(pattern);
+
+interface CodenamesCountdownTimerProps {
+  initialSeconds: number;
+  resetKey: number;
+  isRunning: boolean;
+  soundEnabled: boolean;
+  vibrationEnabled: boolean;
+  onToggleRun: () => void;
+  onTimeUp: () => void;
+}
+
+const CodenamesCountdownTimer: React.FC<CodenamesCountdownTimerProps> = React.memo(
+  ({
+    initialSeconds,
+    resetKey,
+    isRunning,
+    soundEnabled,
+    vibrationEnabled,
+    onToggleRun,
+    onTimeUp,
+  }) => {
+    const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+    const onTimeUpRef = useRef(onTimeUp);
+
+    useEffect(() => {
+      onTimeUpRef.current = onTimeUp;
+    }, [onTimeUp]);
+
+    useEffect(() => {
+      setSecondsLeft(initialSeconds);
+    }, [initialSeconds, resetKey]);
+
+    useEffect(() => {
+      if (!isRunning) return;
+      const interval = window.setInterval(() => {
+        setSecondsLeft((prev) => {
+          if (prev <= 1) {
+            window.clearInterval(interval);
+            if (soundEnabled) playAlarmExplosion();
+            if (vibrationEnabled) triggerVibrate([200, 100, 200]);
+            onTimeUpRef.current();
+            return 0;
+          }
+          if (prev <= 11 && soundEnabled) {
+            playTick();
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => window.clearInterval(interval);
+    }, [isRunning, soundEnabled, vibrationEnabled]);
+
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          if (soundEnabled) playClick();
+          onToggleRun();
+        }}
+        title="توقف / ادامه تایمر"
+        className={`px-2.5 py-1 rounded-full text-xs font-black tabular-nums flex items-center gap-1 cursor-pointer ${
+          secondsLeft <= 15
+            ? 'bg-red-600 text-white'
+            : 'bg-slate-900 text-amber-300'
+        }`}
+      >
+        <Timer className="w-3.5 h-3.5" />
+        <span>{secondsLeft} ثانیه</span>
+      </button>
+    );
+  }
+);
 
 interface CodenamesGameViewProps {
   categories: WordCategory[];
@@ -139,13 +211,14 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
     'سرگروه آبی، آماده نوبت خود شوید.'
   );
 
-  // Optional Sandglass Timer
+  // Optional Sandglass Timer (isolated into CodenamesCountdownTimer to prevent board re-renders)
   const [timerEnabled, setTimerEnabled] = useState<boolean>(
     settings.codenamesTimerEnabled ?? false
   );
-  const [timerSeconds, setTimerSeconds] = useState<number>(
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState<number>(
     settings.codenamesTimerSeconds || 90
   );
+  const [timerResetKey, setTimerResetKey] = useState<number>(0);
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
 
   // Spymaster Foul Bonus
@@ -213,7 +286,8 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
     setShowFullVictoryScreen(false);
     setAssassinPoppedIndex(null);
     setTimerRunning(false);
-    setTimerSeconds(settings.codenamesTimerSeconds || 90);
+    setTimerDurationSeconds(settings.codenamesTimerSeconds || 90);
+    setTimerResetKey((k) => k + 1);
     setSeedCode(cleanSeed);
 
     const starterName =
@@ -230,25 +304,13 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Optional Sandglass Timer countdown
-  useEffect(() => {
-    if (!timerEnabled || !timerRunning || winner) return;
-    const interval = setInterval(() => {
-      setTimerSeconds((prev) => {
-        if (prev <= 1) {
-          setTimerRunning(false);
-          if (settings.soundEnabled) playAlarmExplosion();
-          if (settings.vibrationEnabled) triggerVibrate([200, 100, 200]);
-          return 0;
-        }
-        if (prev <= 11 && settings.soundEnabled) {
-          playTick();
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [timerEnabled, timerRunning, winner, settings.soundEnabled, settings.vibrationEnabled]);
+  const handleToggleTimerRunning = useCallback(() => {
+    setTimerRunning((r) => !r);
+  }, []);
+
+  const handleTimerExpired = useCallback(() => {
+    setTimerRunning(false);
+  }, []);
 
   // Remaining unrevealed counts for each team
   const redRemaining = useMemo(
@@ -272,7 +334,8 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
     setTurnPhase('spymaster_clue');
     setIsSpymasterViewOpen(false);
     setTimerRunning(false);
-    setTimerSeconds(settings.codenamesTimerSeconds || 90);
+    setTimerDurationSeconds(settings.codenamesTimerSeconds || 90);
+    setTimerResetKey((k) => k + 1);
     setCurrentTurn(target);
     const nextSpymaster = target === 'blue' ? blueSpymasterName : redSpymasterName;
     setShowPassDeviceCurtain(true);
@@ -359,7 +422,8 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
     setStatusBannerText(`${opName}، حدس‌های خود را بزنید (${selectedCount} حدس + ۱ حدس اضافه).`);
 
     if (timerEnabled) {
-      setTimerSeconds(settings.codenamesTimerSeconds || 90);
+      setTimerDurationSeconds(settings.codenamesTimerSeconds || 90);
+      setTimerResetKey((k) => k + 1);
       setTimerRunning(true);
     }
   };
@@ -517,7 +581,7 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
 
     return (
       <div
-        className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+        className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
         onClick={() => setAvatarPickerSlot(null)}
       >
         <div
@@ -556,6 +620,8 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
                   <img
                     src={char.tileImg}
                     alt={char.nameFa}
+                    loading="lazy"
+                    decoding="async"
                     draggable={false}
                     className="w-full h-full object-cover"
                   />
@@ -580,7 +646,7 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
           : 'شروع تصادفی';
 
     return (
-      <div className="min-h-screen bg-gradient-to-r from-[#2186B9] via-[#D8B684] to-[#D84E24] text-slate-950 relative overflow-hidden flex flex-col justify-between pb-24 select-none">
+      <div className="min-h-[100dvh] bg-gradient-to-r from-[#2186B9] via-[#D8B684] to-[#D84E24] text-slate-950 relative overflow-x-hidden flex flex-col justify-between pb-24 select-none">
         {/* Halftone Skyline Overlay */}
         <div
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -1064,7 +1130,8 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
                     onClick={() => {
                       if (settings.soundEnabled) playClick();
                       setTimerEnabled(opt.enabled);
-                      setTimerSeconds(opt.seconds);
+                      setTimerDurationSeconds(opt.seconds);
+                      setTimerResetKey((k) => k + 1);
                       onUpdateSettings({
                         ...settings,
                         codenamesTimerEnabled: opt.enabled,
@@ -1114,7 +1181,7 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
 
     return (
       <div
-        className={`min-h-screen bg-gradient-to-b ${bgGrad} text-white relative overflow-hidden flex flex-col justify-between p-6 pb-28 select-none`}
+        className={`min-h-[100dvh] bg-gradient-to-b ${bgGrad} text-white relative overflow-x-hidden flex flex-col justify-between p-6 pb-28 select-none`}
       >
         <div
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -1187,11 +1254,11 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
 
   return (
     <div
-      className={`min-h-screen bg-gradient-to-b ${arenaBgStyle} text-[#F6F4EC] pb-28 select-none transition-colors duration-500 relative overflow-x-hidden`}
+      className={`min-h-[100dvh] bg-gradient-to-b ${arenaBgStyle} text-[#F6F4EC] pb-28 select-none transition-colors duration-300 relative overflow-x-hidden`}
     >
-      {/* Halftone Dot Pattern Overlay */}
+      {/* Halftone Dot Pattern Overlay (absolute instead of fixed to avoid scroll repaints on mobile) */}
       <div
-        className="pointer-events-none fixed inset-0 opacity-20"
+        className="pointer-events-none absolute inset-0 opacity-20"
         style={{
           backgroundImage: 'radial-gradient(rgba(255,255,255,0.45) 1.5px, transparent 1.5px)',
           backgroundSize: '12px 12px',
@@ -1263,22 +1330,15 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
 
         <div className="flex items-center gap-1.5">
           {timerEnabled && (
-            <button
-              type="button"
-              onClick={() => {
-                if (settings.soundEnabled) playClick();
-                setTimerRunning((r) => !r);
-              }}
-              title="توقف / ادامه تایمر"
-              className={`px-2.5 py-1 rounded-full text-xs font-black tabular-nums flex items-center gap-1 cursor-pointer ${
-                timerSeconds <= 15
-                  ? 'bg-red-600 text-white animate-pulse'
-                  : 'bg-slate-900 text-amber-300'
-              }`}
-            >
-              <Timer className="w-3.5 h-3.5" />
-              <span>{timerSeconds} ثانیه</span>
-            </button>
+            <CodenamesCountdownTimer
+              initialSeconds={timerDurationSeconds}
+              resetKey={timerResetKey}
+              isRunning={timerRunning && !winner}
+              soundEnabled={settings.soundEnabled}
+              vibrationEnabled={settings.vibrationEnabled}
+              onToggleRun={handleToggleTimerRunning}
+              onTimeUp={handleTimerExpired}
+            />
           )}
 
           <button
@@ -1511,7 +1571,8 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
                         currentTurn === 'blue' ? blueSpymasterName : redSpymasterName;
                       setStatusBannerText(`${spyName}، سرنخ خود را بدهید.`);
                       if (timerEnabled) {
-                        setTimerSeconds(settings.codenamesTimerSeconds || 90);
+                        setTimerDurationSeconds(settings.codenamesTimerSeconds || 90);
+                        setTimerResetKey((k) => k + 1);
                         setTimerRunning(true);
                       }
                     }}
@@ -1753,7 +1814,7 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
                   data-testid="extra-guess-status-badge"
                   className={`px-3 py-1 rounded-full text-xs sm:text-sm font-black border ${
                     guessesMadeInTurn >= (Number(activeClue.countLabel) || 1)
-                      ? 'bg-emerald-600 text-white border-emerald-300 animate-pulse'
+                      ? 'bg-emerald-600 text-white border-emerald-300'
                       : 'bg-amber-100 text-amber-900 border-amber-400'
                   }`}
                 >
@@ -1911,7 +1972,7 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
               <Timer className="w-3.5 h-3.5" />
               <span>
                 {timerEnabled
-                  ? `زمان: ${timerSeconds} ثانیه`
+                  ? `زمان: ${timerDurationSeconds} ثانیه`
                   : 'انتخاب زمان'}
               </span>
             </button>
@@ -2039,7 +2100,8 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
                   onClick={() => {
                     if (settings.soundEnabled) playClick();
                     setTimerEnabled(opt.enabled);
-                    setTimerSeconds(opt.seconds);
+                    setTimerDurationSeconds(opt.seconds);
+                    setTimerResetKey((k) => k + 1);
                     setTimerRunning(opt.enabled && !showPassDeviceCurtain && !winner);
                     onUpdateSettings({
                       ...settings,
