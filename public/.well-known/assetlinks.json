@@ -1,1 +1,8 @@
-[]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.workers.app_21128_fathi80.bazi_dorehami_app.twa",
+        "sha256_cert_fingerprints": ["42:2D:2F:94:96:16:94:2C:74:9A:36:93:A2:91:33:B0:44:5E:95:0E:FD:E3:D5:1F:97:7A:6E:BF:0C:A4:8F:9A"]
+      }
+    }]
