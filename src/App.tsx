@@ -363,7 +363,7 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 safe-main-pb">
+      <main className="flex-1 safe-main-pb overflow-x-clip touch-pan-y">
         {activeGame === 'spy' ? (
           <SpyGameView
             players={players}

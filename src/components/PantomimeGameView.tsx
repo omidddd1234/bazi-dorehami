@@ -728,7 +728,7 @@ export const PantomimeGameView: React.FC<PantomimeGameViewProps> = ({
       settings.pantomimeMode === 'speed' || settings.pantomimeMode === 'sound';
 
     return (
-      <div className="relative min-h-[calc(100dvh-120px)] w-full bg-[#2B56A8] text-white flex flex-col justify-between items-center py-6 px-4 overflow-x-hidden select-none">
+      <div className="relative min-h-[calc(100dvh-120px)] w-full bg-[#2B56A8] text-white flex flex-col justify-between items-center py-6 px-4 overflow-x-clip touch-pan-y select-none">
         {/* Concentric Target Circles Backdrop (Exact match to Screenshot 05ec2fdd.jpg) */}
         <div
           aria-hidden="true"

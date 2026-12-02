@@ -646,7 +646,7 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
           : 'شروع تصادفی';
 
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-r from-[#2186B9] via-[#D8B684] to-[#D84E24] text-slate-950 relative overflow-x-hidden flex flex-col justify-between pb-24 select-none">
+      <div className="min-h-[100dvh] bg-gradient-to-r from-[#2186B9] via-[#D8B684] to-[#D84E24] text-slate-950 relative overflow-x-clip touch-pan-y flex flex-col justify-between pb-24 select-none">
         {/* Halftone Skyline Overlay */}
         <div
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -1181,7 +1181,7 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
 
     return (
       <div
-        className={`min-h-[100dvh] bg-gradient-to-b ${bgGrad} text-white relative overflow-x-hidden flex flex-col justify-between p-6 pb-28 select-none`}
+        className={`min-h-[100dvh] bg-gradient-to-b ${bgGrad} text-white relative overflow-x-clip touch-pan-y flex flex-col justify-between p-6 pb-28 select-none`}
       >
         <div
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -1254,7 +1254,7 @@ export const CodenamesGameView: React.FC<CodenamesGameViewProps> = ({
 
   return (
     <div
-      className={`min-h-[100dvh] bg-gradient-to-b ${arenaBgStyle} text-[#F6F4EC] pb-28 select-none transition-colors duration-300 relative overflow-x-hidden`}
+      className={`min-h-[100dvh] bg-gradient-to-b ${arenaBgStyle} text-[#F6F4EC] pb-28 select-none transition-colors duration-300 relative overflow-x-clip touch-pan-y`}
     >
       {/* Halftone Dot Pattern Overlay (absolute instead of fixed to avoid scroll repaints on mobile) */}
       <div

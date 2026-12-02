@@ -7,18 +7,40 @@
     --font-display: 'Lalezar', 'Vazirmatn', system-ui, sans-serif;
   }
 
-  html,
-  body {
+  html {
     max-width: 100%;
     min-height: 100dvh;
-    overflow-x: hidden;
-    overscroll-behavior-y: none;
-    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
 
   body {
+    max-width: 100%;
+    min-height: 100dvh;
+    overflow-x: clip;
+    overflow-y: visible;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
     font-family: var(--font-sans);
     direction: rtl;
+  }
+
+  #root {
+    min-height: 100dvh;
+    overflow-x: clip;
+    touch-action: pan-y;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
   }
 
   h1, h2, .font-display {
