@@ -25,7 +25,7 @@
   }
 }
 
-/* Android / iOS Fullscreen Safe-Area Inset Helpers for Capacitor WebView */
+/* Android / iOS Fullscreen Safe-Area Inset Helpers for Standalone PWA */
 .safe-pt {
   padding-top: max(0.875rem, env(safe-area-inset-top));
 }

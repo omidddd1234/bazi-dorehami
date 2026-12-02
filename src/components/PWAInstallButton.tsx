@@ -6,29 +6,28 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
-function isCapacitorNativeRuntime(): boolean {
+function isStandaloneDisplayMode(): boolean {
   if (typeof window === 'undefined') return false;
   return (
-    Boolean(
-      (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
-    ) ||
-    window.location.protocol === 'capacitor:' ||
-    window.location.protocol === 'file:'
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true
   );
 }
 
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(() => isCapacitorNativeRuntime());
+  const [isInstalled, setIsInstalled] = useState(() => isStandaloneDisplayMode());
   const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
-    const isStandalone =
-      isCapacitorNativeRuntime() ||
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    setIsInstalled(isStandalone);
+    const syncStandaloneState = () => {
+      setIsInstalled(isStandaloneDisplayMode());
+    };
+    syncStandaloneState();
 
+    const standaloneMql = window.matchMedia('(display-mode: standalone)');
     const userAgent = window.navigator.userAgent.toLowerCase();
     const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
     setIsIOS(isIOSDevice);
@@ -43,10 +42,12 @@ export function usePWAInstall() {
       setDeferredPrompt(null);
     };
 
+    standaloneMql.addEventListener?.('change', syncStandaloneState);
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
+      standaloneMql.removeEventListener?.('change', syncStandaloneState);
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
@@ -140,8 +141,10 @@ export const OfflineIndicator: React.FC = () => {
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
+  const [isStandalone, setIsStandalone] = useState(() => isStandaloneDisplayMode());
 
   useEffect(() => {
+    setIsStandalone(isStandaloneDisplayMode());
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
 
@@ -154,7 +157,8 @@ export const OfflineIndicator: React.FC = () => {
     };
   }, []);
 
-  if (isOnline || isCapacitorNativeRuntime()) return null;
+  // Hide offline banner in installed standalone PWA so airplane mode feels 100% native
+  if (isOnline || isStandalone) return null;
 
   return (
     <div className="fixed safe-top-offset left-4 z-50 flex items-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg">
